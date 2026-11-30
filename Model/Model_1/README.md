@@ -15,7 +15,7 @@ This builds on Yu's backtest in `Model/Model/`. I didn't change any of Yu's file
 From the repo root:
 
 ```bash
-python Model_1/main.py
+python Model/Model_1/main.py
 ```
 
 It takes about 20 seconds and saves tables to `results/` and charts to `plots/`.
@@ -23,7 +23,7 @@ It takes about 20 seconds and saves tables to `results/` and charts to `plots/`.
 To run the checks that make sure nothing uses future data:
 
 ```bash
-python -m pytest Model_1
+python -m pytest Model/Model_1
 ```
 
 Run this one folder at a time. `Model/Model` has a test file with the same name, and pytest won't load both in one run.

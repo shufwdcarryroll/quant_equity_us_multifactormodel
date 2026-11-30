@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
+REPO = HERE.parent.parent
 RESULTS_DIR = HERE / "results"
 PLOTS_DIR = HERE / "plots"
 CACHE_DIR = HERE / "data"
