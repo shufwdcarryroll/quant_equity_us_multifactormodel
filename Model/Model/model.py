@@ -5,7 +5,7 @@ import pandas as pd
 from statsmodels.stats.multitest import multipletests
 
 MODEL_DIR = Path(__file__).resolve().parent
-DATA_DIR = MODEL_DIR.parent / "data"
+DATA_DIR = MODEL_DIR.parent.parent / "data"
 RESULTS_DIR = MODEL_DIR / "results"
 PLOTS_DIR = MODEL_DIR / "plots"
 
