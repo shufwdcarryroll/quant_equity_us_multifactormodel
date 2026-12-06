@@ -1,8 +1,9 @@
-"""SIADS 699: ETF-only WRDS collection, price factors, and simple backtests.
+"""Extract WRDS ETF data and create price-factor backtest outputs.
 
-Run: python siads699_wrds_pipeline.py
-Requires: pip install wrds pandas numpy pyarrow
-Does not collect Compustat/IBES, historical ETF valuation, or fundamental factors.
+Run from the repository root with an authorized WRDS connection:
+    python main.py
+Dependencies are listed in requirements.txt.
+This script does not collect fundamentals or earnings revisions.
 """
 from pathlib import Path
 import json

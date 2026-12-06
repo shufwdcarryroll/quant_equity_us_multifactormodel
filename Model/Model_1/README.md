@@ -1,6 +1,8 @@
-# Model_1 — Dominick
+# Model_1
 
-This builds on Yu's backtest in `Model/Model/`. I didn't change any of Yu's files. My code imports Yu's backtest functions, so everything uses the same rules: top 3 sectors, monthly rebalance, 10 bps costs, same months (Jul 2019 – Dec 2025).
+This builds on the baseline backtest in `Model/Model/`. The code imports its
+backtest functions, so the strategies use the same rules: top 3 sectors,
+monthly rebalance, 10 bps costs, and the same months (Jul 2019 – Dec 2025).
 
 ## What I added
 
@@ -12,13 +14,17 @@ This builds on Yu's backtest in `Model/Model/`. I didn't change any of Yu's file
 
 ## How to run
 
-From the repo root:
+From the repository root, install the dependencies listed in
+[`requirements.txt`](../../requirements.txt), then run:
 
 ```bash
 python Model/Model_1/main.py
 ```
 
-It takes about 20 seconds and saves tables to `results/` and charts to `plots/`.
+It saves tables to `Model/Model_1/results/` and charts to
+`Model/Model_1/plots/`. If the cached Fama-French data file is missing, the
+attribution step downloads the monthly factors from the Kenneth French Data
+Library; an internet connection is then required.
 
 To run the checks that make sure nothing uses future data:
 
@@ -26,7 +32,8 @@ To run the checks that make sure nothing uses future data:
 python -m pytest Model/Model_1
 ```
 
-Run this one folder at a time. `Model/Model` has a test file with the same name, and pytest won't load both in one run.
+Run this one folder at a time. `Model/Model` has a test file with the same
+name, and pytest won't load both in one run.
 
 ## Results
 
@@ -56,5 +63,7 @@ So far, simpler strategies hold up as well as or better than the complicated one
 
 - Our data only starts in 2018, so the sample is short and "own history" early on is only 1–2 years.
 - We've looked at the 2022–2025 results a lot, so they're not a fully clean out-of-sample test anymore.
-- **Yu:** `Model/Model/model.py` looks for data in `Model/data/`, which doesn't exist. Changing `MODEL_DIR.parent` to `MODEL_DIR.parent.parent` on line 8 fixes it.
-- Fama-French factor data is from the Kenneth French Data Library. A copy is saved in `data/`.
+- The baseline model resolves its input data from the repository-level `data/`
+  directory. This extended analysis uses that same data.
+- Fama-French factor data is from the Kenneth French Data Library. A copy is
+  cached in `Model/Model_1/data/`.

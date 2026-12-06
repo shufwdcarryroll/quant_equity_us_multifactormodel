@@ -1,97 +1,107 @@
-# US Equity Multi-Factor Model — Data & Modeling Guide
+# US Equity Multi-Factor Model
 
-**University of Michigan | SIADS 699 Capstone**
+This capstone evaluates whether a rules-based strategy that ranks US sector ETFs
+using momentum, volatility, trend, value, quality, and earnings-revision signals
+can improve on simple benchmarks after estimated trading costs. The analysis
+also compares individual signals and walk-forward machine-learning models.
+Results are historical research findings, not investment advice or evidence of
+future performance.
 
-This repository contains data extraction scripts, CRSP ETF datasets, sector fundamentals, factor datasets, and initial portfolio outputs for our US sector ETF multi-factor project. **For modeling, start with `data/processed/` rather than downloading the raw data again.**
+## Run the analysis
 
-## 1. Data available
-
-The files below are included in the initial Git commit. Descriptions indicate their intended role; please inspect column names, coverage, and missing values before use.
-
-| File | What to use it for |
-| --- | --- |
-| `data/raw/crsp_d_etfs_long.csv` | Daily CRSP ETF observations |
-| `data/raw/crsp_m_etfs_long.csv` | Monthly CRSP ETF observations |
-| `data/raw/crsp_d_returns.csv`, `crsp_m_returns.csv` | Daily/monthly return inputs |
-| `data/raw/crsp_d_price.csv`, `crsp_m_price.csv` | Daily/monthly prices |
-| `data/raw/crsp_d_volume.csv`, `crsp_m_volume.csv` | Trading volume |
-| `data/raw/crsp_d_cap.csv`, `crsp_m_cap.csv` | Capitalization-related fields |
-| `data/raw/crsp_d_retx.csv`, `crsp_m_retx.csv` | Return-excluding-distributions fields |
-| `data/raw/etf_monthly_returns.csv` | Monthly ETF returns for backtests |
-| `data/raw/etf_factor_signals.csv` | ETF-level factor signal inputs |
-| `data/raw/security_identifier_review.csv` | ETF identifier checks |
-| `data/raw/treasury_monthly_raw_review.csv` | Treasury data review |
-
-## 2. Prepared datasets — start here
-
-| File | Intended modeling use |
-| --- | --- |
-| `data/processed/sector_factor_panel.csv` | Main sector-by-period factor feature panel |
-| `data/processed/factor_panel.csv` | Factor-level prepared panel |
-| `data/processed/monthly_sector_factor_scores.csv` | Monthly sector rankings/scores |
-| `data/processed/sector_fundamentals_monthly.csv` | Monthly sector fundamentals |
-| `data/processed/sector_earnings_revisions.csv` | Earnings revisions signals |
-| `data/processed/sector_returns_fundamentals.csv` | Combined return and fundamental inputs |
-
-**Suggested starting pair:** `sector_factor_panel.csv` for features and `etf_monthly_returns.csv` for return targets/backtesting, after checking their dates, ETF identifiers, and alignment. Do not assume that their join keys or target variables are identical.
-
-## 3. Modeling handoff
-
-1. **Inspect the data:** Confirm ETF/sector identifiers, observation dates, available features, missing values, and sample coverage. Check `data/manifest.json` and `data/diagnostics/` for context.
-2. **Define the target:** For return prediction, align today's factors with **subsequent** monthly returns. Never train on contemporaneous or future information.
-3. **Build baselines:** Equal-weight sector ETFs, individual-factor rankings, and a combined multi-factor ranking portfolio. Compare with SPY where benchmark returns are available.
-4. **Try additional models:** Ridge/regularized regression, Random Forest, or XGBoost, subject to sample size and time. Use chronological train/validation/test splits, not random splits.
-5. **Evaluate:** Annualized return, volatility, Sharpe ratio, maximum drawdown, turnover, concentration, and transaction-cost-adjusted returns. Assess performance out of sample.
-
-**Important checks:** Avoid look-ahead bias in financial statement publication dates, avoid data leakage when scaling/training, and verify whether CRSP return fields include distributions before selecting the backtest return series.
-
-## 4. Existing results
-
-| File | Contents suggested by filename |
-| --- | --- |
-| `data/results/target_weights_monthly.csv` | Portfolio target weights |
-| `data/results/portfolio_returns_monthly.csv` | Monthly strategy returns |
-| `data/results/portfolio_growth_1dollar.csv` | Portfolio growth series |
-| `data/results/turnover_monthly_proxy.csv` | Turnover proxy |
-| `data/results/performance_summary.csv` | Strategy performance summary |
-
-These are existing outputs to review and validate, **not finalized or independently verified model results**.
-
-## 5. Scripts and quick inspection
-
-- `discover_wrds_data.py` — WRDS data discovery
-- `download_fundamentals.py` — fundamental data extraction
-- `download_earnings_revisions.py` — revisions data extraction
-- `inscpect_fundaments.py` — fundamentals inspection (filename as committed)
-- `main.py` — project entry script; review before running
-
-Run from the repository root (with Python and pandas installed):
+Use Python 3.10 or later. From the repository root, create an environment and
+install the listed dependencies:
 
 ```bash
-python - <<'PY'
-from pathlib import Path
-import pandas as pd
-
-for name in [
-    'data/processed/sector_factor_panel.csv',
-    'data/processed/monthly_sector_factor_scores.csv',
-    'data/processed/sector_fundamentals_monthly.csv',
-    'data/processed/sector_earnings_revisions.csv',
-    'data/raw/etf_monthly_returns.csv',
-]:
-    p = Path(name)
-    if not p.exists():
-        print(f'{name}: not found')
-        continue
-    df = pd.read_csv(p)
-    print(f'\n{name} | rows={len(df)} | columns={len(df.columns)}')
-    print('Fields:', list(df.columns))
-    print('Missing values (top 5):', df.isna().sum().sort_values(ascending=False).head().to_dict())
-PY
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-## 6. Team notes
+Run the primary analysis:
 
-The intention is to let the modeling team work directly from the prepared data, while we jointly agree on feature definitions, time alignment, models, and evaluation. Please flag missing fields or any required changes in our group chat before rebuilding the extraction pipeline.
+```bash
+python Model/Model_1/main.py
+```
 
-**Data access:** WRDS/CRSP-derived datasets may be subject to redistribution restrictions. Confirm authorization before sharing any licensed raw or derived data in a public repository. Never commit WRDS credentials or GitHub tokens.
+It reads the committed input data under `data/` and writes tables to
+`Model/Model_1/results/` and figures to `Model/Model_1/plots/`. The report for
+the original sector-factor backtest, including figures and its evaluation
+method, is [`Model/Model/REPORT.md`](Model/Model/REPORT.md). To rerun that
+backtest instead:
+
+```bash
+python Model/Model/main.py
+```
+
+It writes its outputs to `Model/Model/results/` and `Model/Model/plots/`.
+
+Run the automated checks one model directory at a time:
+
+```bash
+python -m pytest -q Model/Model_1
+python -m pytest -q Model/Model
+```
+
+Both analyses use existing prepared data. The extraction scripts at the
+repository root require an authorized WRDS account and an available WRDS
+connection. They are separate from running the analyses above:
+
+```bash
+python main.py
+python download_fundamentals.py
+python download_earnings_revisions.py
+```
+
+`main.py` extracts ETF data and creates the initial price-factor outputs;
+the other scripts create sector fundamentals and earnings-revision inputs.
+`discover_wrds_data.py` and `inscpect_fundaments.py` are discovery/inspection
+utilities, not required to run the analyses. Run these commands from the
+repository root so their relative `data/` paths resolve correctly.
+
+## Repository layout
+
+- `Model/Model/` — baseline factor backtest, tests, report, results, and figures.
+- `Model/Model_1/` — extended analysis, including own-history signals, earnings
+  revisions, walk-forward ML, attribution, tests, results, and figures.
+- `data/raw/` — source and review datasets.
+- `data/processed/` — prepared sector-level input data.
+- `data/results/` — outputs from the root ETF extraction/backtest script.
+- `download_*.py`, `discover_wrds_data.py` — WRDS data-access utilities.
+
+## Data access and use
+
+CRSP/WRDS market data and the Compustat-derived financial-ratio and IBES
+earnings-revision inputs are accessed through the University of Michigan's
+authorized WRDS subscriptions. WRDS and its data providers own or license
+those data; access requires the relevant institutional permissions. The
+committed raw and derived datasets remain subject to those license terms.
+Do not redistribute them or publish this repository with these files unless
+the data owners' terms and your institution permit it. Use an authorized WRDS
+account to obtain data if files are unavailable to you.
+
+The Fama-French factor series is from the
+[Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html);
+the attribution code downloads and caches the monthly factor files when the
+cache is absent. Respect the source's terms when reusing or redistributing it.
+
+## Method and limitations
+
+The analyses use monthly sector ETF returns, lagged signals, and estimated
+transaction costs. The reports and code document the test periods and
+evaluation approach. The sample is limited, sector-level accounting and
+analyst data are proxies rather than ETF-constituent signals, and several
+backtest inputs and assumptions can affect results. In particular, the
+walk-forward holdout has been examined during project development and is not
+a pristine untouched test set. See the report and analysis code before
+interpreting or reusing the reported performance.
+
+## Code and data attribution
+
+The extended analysis reuses the baseline backtest functions in
+[`Model/Model/model.py`](Model/Model/model.py), as noted in
+[`Model/Model_1/README.md`](Model/Model_1/README.md). Fama-French factor data
+is attributed above and its source is identified in
+[`Model/Model_1/attribution.py`](Model/Model_1/attribution.py). The WRDS
+extraction scripts identify the source tables and aggregation choices in
+their docstrings. Check each upstream data and code license before reuse.
