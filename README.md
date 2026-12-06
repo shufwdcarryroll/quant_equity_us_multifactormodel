@@ -71,14 +71,15 @@ repository root so their relative `data/` paths resolve correctly.
 
 ## Data access and use
 
-CRSP/WRDS market data and the Compustat-derived financial-ratio and IBES
-earnings-revision inputs are accessed through the University of Michigan's
-authorized WRDS subscriptions. WRDS and its data providers own or license
-those data; access requires the relevant institutional permissions. The
-committed raw and derived datasets remain subject to those license terms.
-Do not redistribute them or publish this repository with these files unless
-the data owners' terms and your institution permit it. Use an authorized WRDS
-account to obtain data if files are unavailable to you.
+The project team obtained the committed CRSP market data and the
+Compustat-derived financial-ratio and IBES earnings-revision inputs through
+the University of Michigan's WRDS subscription. This describes how the team
+accessed the data; it does not itself grant permission to redistribute them.
+The data remain subject to the applicable WRDS and provider terms. Confirm
+that those terms and the university permit public redistribution before
+publishing or sharing this repository with the data files. If you are an
+authorized user and the files are unavailable, obtain them through your
+institution's WRDS access.
 
 The Fama-French factor series is from the
 [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html);
