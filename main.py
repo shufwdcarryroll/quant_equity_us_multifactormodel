@@ -17,7 +17,7 @@ PERMNO = {'SPY':84398,'XLB':86449,'XLC':17940,'XLE':86454,'XLF':86455,
           'XLI':86456,'XLK':86457,'XLP':86452,'XLRE':15732,'XLU':86458,
           'XLV':86451,'XLY':86453}
 START = '2018-01-01'
-END = '2026-11-21'  # Query is inclusive; WRDS will return available observations only.
+END = '2026-12-15'  # Query is inclusive; WRDS will return available observations only.
 FEE_BPS = 10.0  # Applied to one-way weight turnover at each rebalance
 OUT = Path('data')
 RAW, PROCESSED, RESULTS = (OUT/'raw', OUT/'processed', OUT/'results')
