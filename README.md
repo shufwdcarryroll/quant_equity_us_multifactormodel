@@ -43,7 +43,7 @@ python -m pytest -q Model/Model_1
 python -m pytest -q Model/Model
 ```
 
-Both analyses use existing prepared data. The extraction scripts at the
+Both analyses use existing prepared data. The download scripts at the
 repository root require an authorized WRDS account and an available WRDS
 connection. They are separate from running the analyses above:
 
@@ -55,9 +55,8 @@ python download_earnings_revisions.py
 
 `main.py` extracts ETF data and creates the initial price-factor outputs;
 the other scripts create sector fundamentals and earnings-revision inputs.
-`discover_wrds_data.py` and `inscpect_fundaments.py` are discovery/inspection
-utilities, not required to run the analyses. Run these commands from the
-repository root so their relative `data/` paths resolve correctly.
+Run these commands from the repository root so their relative `data/` paths
+resolve correctly.
 
 ## Repository layout
 
@@ -67,7 +66,7 @@ repository root so their relative `data/` paths resolve correctly.
 - `data/raw/` — source and review datasets.
 - `data/processed/` — prepared sector-level input data.
 - `data/results/` — outputs from the root ETF extraction/backtest script.
-- `download_*.py`, `discover_wrds_data.py` — WRDS data-access utilities.
+- `download_*.py` — WRDS data-access utilities.
 
 ## Data access and use
 

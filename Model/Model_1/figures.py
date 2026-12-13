@@ -116,15 +116,19 @@ def holdings_heatmap(targets, names=("yu_multi_factor", "multi_factor_v2", "bofa
     for ax, name in zip(axes, names):
         held = targets[name].gt(0)[order]
         dates = held.index
-        edges = np.append(dates.to_numpy(), dates[-1] + pd.offsets.MonthEnd(1))
-        ax.pcolormesh(edges, np.arange(len(order) + 1), held.T.astype(int).to_numpy(),
+        edges = dates.append(pd.DatetimeIndex([dates[-1] + pd.offsets.MonthEnd(1)]))
+        date_edges = matplotlib.dates.date2num(edges)
+        ax.pcolormesh(date_edges, np.arange(len(order) + 1), held.T.astype(int).to_numpy(),
                       cmap=cmap, vmin=0, vmax=1, edgecolors="white", linewidth=0.6)
+        locator = matplotlib.dates.AutoDateLocator()
+        ax.xaxis.set_major_locator(locator)
+        ax.xaxis.set_major_formatter(matplotlib.dates.ConciseDateFormatter(locator))
         ax.set_yticks(np.arange(len(order)) + 0.5)
         ax.set_yticklabels([SECTOR_NAMES[t] for t in order], fontsize=8.5)
-        ax.axvline(HOLDOUT_START, color=TEXT, lw=1.0, ls=":")
+        ax.axvline(matplotlib.dates.date2num(HOLDOUT_START), color=TEXT, lw=1.0, ls=":")
         share = held.mean()
         for i, ticker in enumerate(order):
-            ax.text(edges[-1] + pd.Timedelta(days=20), i + 0.5, f"{share[ticker]:.0%}",
+            ax.text(date_edges[-1] + 20, i + 0.5, f"{share[ticker]:.0%}",
                     va="center", fontsize=8.5, color=TEXT_2)
         switches = held.ne(held.shift()).iloc[1:].sum(axis=1).div(2).mean()
         ax.set_title(f"{LABELS[name]}: avg. {switches:.1f} of 3 holdings change each month", fontsize=10.5)
