@@ -12,6 +12,8 @@ CACHE_DIR = HERE / "data"
 
 
 def _load_yu_model():
+    """Load yu model.    
+    Returns:        None.    """
     path = REPO / "Model" / "Model" / "model.py"
     spec = importlib.util.spec_from_file_location("yu_model", path)
     module = importlib.util.module_from_spec(spec)

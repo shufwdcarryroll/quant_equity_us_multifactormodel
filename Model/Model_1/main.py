@@ -8,6 +8,8 @@ from common import BENCHMARK, EQUAL_WEIGHT, HOLDOUT_START, PLOTS_DIR, RESULTS_DI
 
 
 def main():
+    """Main.    
+    Returns:        None.    """
     RESULTS_DIR.mkdir(exist_ok=True)
     PLOTS_DIR.mkdir(exist_ok=True)
     returns, daily, ratios, risk_free = load_inputs()

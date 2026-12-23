@@ -24,14 +24,44 @@ RAW, PROCESSED, RESULTS = (OUT/'raw', OUT/'processed', OUT/'results')
 for p in (RAW,PROCESSED,RESULTS): p.mkdir(parents=True,exist_ok=True)
 
 def write(df, name, folder=PROCESSED):
+    """Write.
+    
+    Args:
+        df: Description of the df argument.
+        name: Description of the name argument.
+        folder: Description of the folder argument.
+    
+    Returns:
+        None.
+    """
     df.to_csv(folder/name)
     print('Saved', folder/name, 'shape:', df.shape)
 
 def table_columns(db,lib,table):
+    """Table columns.
+    
+    Args:
+        db: Description of the db argument.
+        lib: Description of the lib argument.
+        table: Description of the table argument.
+    
+    Returns:
+        None.
+    """
     d = db.describe_table(lib,table)
     return set(d['name'].str.lower())
 
 def choose_table(db, libraries, candidates):
+    """Choose table.
+    
+    Args:
+        db: Description of the db argument.
+        libraries: Description of the libraries argument.
+        candidates: Description of the candidates argument.
+    
+    Returns:
+        None.
+    """
     for lib,table in candidates:
         if lib not in libraries: continue
         try:
@@ -42,6 +72,16 @@ def choose_table(db, libraries, candidates):
     return None
 
 def get_prices(db,libraries,frequency):
+    """Get prices.
+    
+    Args:
+        db: Description of the db argument.
+        libraries: Description of the libraries argument.
+        frequency: Description of the frequency argument.
+    
+    Returns:
+        None.
+    """
     if frequency == 'm':
         possibilities = [('crsp','msf_v2'),('crsp_m_stock','msf_v2'),('crsp','msf'),('crspq','msf')]
         new = {'date':['mthcaldt','date'],'ret':['mthret','ret'],'price':['mthprc','prc'],
@@ -83,6 +123,15 @@ def get_prices(db,libraries,frequency):
 
 def get_riskfree(db,libraries):
     # Only supported exact table/field combinations. No speculative bond yields treated as returns.
+    """Get riskfree.
+    
+    Args:
+        db: Description of the db argument.
+        libraries: Description of the libraries argument.
+    
+    Returns:
+        None.
+    """
     choices = [('crsp_a_treasuries','tfz_mth_rf2'),('crsp_a_treasuries','tfz_mth_rf'),
                ('crsp_m_treasuries','tfz_mth_rf2'),('crsp_m_treasuries','tfz_mth_rf')]
     found=choose_table(db,libraries,choices)
@@ -107,9 +156,72 @@ def get_riskfree(db,libraries):
     return None
 
 def momentum(r, months):
+    """Momentum.
+    
+    Args:
+        r: Description of the r argument.
+        months: Description of the months argument.
+    
+    Returns:
+        None.
+    """
     return (1+r).rolling(months,min_periods=months).apply(np.prod,raw=True)-1
 
+def pivot_factor(factors, col, dates):
+    """Pivot a factor score to a sector-by-date table.
+
+    Args:
+        factors: Long-form factor data.
+        col: Factor column name.
+        dates: Month-end index for the result.
+
+    Returns:
+        A sector-by-date factor table.
+    """
+    return factors.pivot(index='date', columns='ticker', values=col).reindex(
+        index=dates, columns=SECTORS
+    )
+
+def top_three_weights(score):
+    """Build equal-weight holdings for the three highest scores.
+
+    Args:
+        score: Sector score table.
+
+    Returns:
+        Target weights with three equal positions.
+    """
+    valid = score.notna().sum(axis=1).eq(len(SECTORS))
+    winner = score.rank(
+        axis=1, ascending=False, method='first'
+    ).le(3).astype(float)
+    return winner.div(winner.sum(axis=1), axis=0).where(valid)
+
+def equal_weight_targets(monthly):
+    """Build equal-weight targets for months with complete sector data.
+
+    Args:
+        monthly: Monthly sector return table.
+
+    Returns:
+        Target weights with equal sector allocations.
+    """
+    valid = monthly[SECTORS].notna().all(axis=1)
+    targets = pd.DataFrame(
+        1 / len(SECTORS), index=monthly.index, columns=SECTORS
+    )
+    return targets.where(valid, other=np.nan)
+
 def factor_panel(monthly,daily):
+    """Factor panel.
+    
+    Args:
+        monthly: Description of the monthly argument.
+        daily: Description of the daily argument.
+    
+    Returns:
+        None.
+    """
     r=monthly[SECTORS].copy()
     bench=monthly['SPY']
     d={}
@@ -136,12 +248,19 @@ def factor_panel(monthly,daily):
 
 def ranks_and_backtest(monthly,factors):
     # Use a small, understandable, non-redundant multi-factor recipe.
+    """Ranks and backtest.
+    
+    Args:
+        monthly: Description of the monthly argument.
+        factors: Description of the factors argument.
+    
+    Returns:
+        None.
+    """
     dates=monthly.index
-    def wide(col):
-        return factors.pivot(index='date',columns='ticker',values=col).reindex(index=dates,columns=SECTORS)
-    mom=wide('momentum_12m_skip_1m')
-    vol=wide('vol_6m')
-    lowdown=wide('downside_dev_6m')
+    mom=pivot_factor(factors,'momentum_12m_skip_1m',dates)
+    vol=pivot_factor(factors,'vol_6m',dates)
+    lowdown=pivot_factor(factors,'downside_dev_6m',dates)
     # higher is better; percentile scores across 11 sectors on each date
     mom_score=mom.rank(axis=1,pct=True,ascending=True)
     vol_score=vol.rank(axis=1,pct=True,ascending=False)
@@ -149,16 +268,10 @@ def ranks_and_backtest(monthly,factors):
     composite=(mom_score+vol_score+down_score)/3
     ranks=pd.concat({'momentum':mom_score,'low_vol':vol_score,'downside':down_score,'composite':composite},axis=1)
     write(ranks,'monthly_sector_factor_scores.csv')
-    def top_three(score):
-        valid=score.notna().sum(axis=1).eq(len(SECTORS))
-        winner=score.rank(axis=1,ascending=False,method='first').le(3).astype(float)
-        winner=winner.div(winner.sum(axis=1),axis=0).where(valid)
-        return winner
-    def same_weight():
-        valid=monthly[SECTORS].notna().all(axis=1)
-        return pd.DataFrame(1/len(SECTORS),index=dates,columns=SECTORS).where(valid,other=np.nan)
-    target={'equal_weight':same_weight(),'momentum_top3':top_three(mom_score),
-            'low_vol_top3':top_three(vol_score),'composite_top3':top_three(composite)}
+    target={'equal_weight':equal_weight_targets(monthly),
+            'momentum_top3':top_three_weights(mom_score),
+            'low_vol_top3':top_three_weights(vol_score),
+            'composite_top3':top_three_weights(composite)}
     # Month t signals become holdings for month t+1 (no lookahead).
     sector_ret=monthly[SECTORS]
     portfolios={'SPY':monthly['SPY']}
@@ -206,6 +319,8 @@ def ranks_and_backtest(monthly,factors):
     print('\nNOTE: These portfolios are illustrative. Monthly return data assumes month-end trade at next holding period; risk-free series unverified.')
 
 def main():
+    """Main.    
+    Returns:        None.    """
     db=wrds.Connection()
     try:
         libs=set(db.list_libraries())

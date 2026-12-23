@@ -95,6 +95,16 @@ df.loc[df['companies'] < MIN_COMPANIES, metric_cols] = np.nan
 # Sector cross-sectional ranks at each month's close. High = best.
 # The composite is deliberately simple and transparent for a student project.
 def rank_by_date(frame, column, higher_is_better=True):
+    """Rank by date.
+    
+    Args:
+        frame: Description of the frame argument.
+        column: Description of the column argument.
+        higher_is_better: Description of the higher_is_better argument.
+    
+    Returns:
+        None.
+    """
     return frame.groupby('date')[column].rank(
         pct=True, ascending=higher_is_better
     )

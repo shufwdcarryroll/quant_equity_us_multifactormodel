@@ -49,21 +49,56 @@ plt.rcParams.update(
 
 
 def _grid(ax, axis="y"):
+    """Grid.
+    
+    Args:
+        ax: Description of the ax argument.
+        axis: Description of the axis argument.
+    
+    Returns:
+        None.
+    """
     ax.grid(axis=axis, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
 
 
 def _shade_holdout(ax, end):
+    """Shade holdout.
+    
+    Args:
+        ax: Description of the ax argument.
+        end: Description of the end argument.
+    
+    Returns:
+        None.
+    """
     ax.axvspan(HOLDOUT_START, end, color=HOLDOUT_FILL, zorder=0, lw=0)
 
 
 def _save(fig, name):
+    """Save.
+    
+    Args:
+        fig: Description of the fig argument.
+        name: Description of the name argument.
+    
+    Returns:
+        None.
+    """
     PLOTS_DIR.mkdir(exist_ok=True)
     fig.savefig(PLOTS_DIR / f"{name}.png")
     plt.close(fig)
 
 
 def wealth_and_drawdown(net):
+    """Wealth and drawdown.
+    
+    Args:
+        net: Description of the net argument.
+    
+    Returns:
+        None.
+    """
     wealth = 100 * (1 + net).cumprod()
     start = net.index[0] - pd.offsets.MonthEnd(1)
     wealth.loc[start] = 100.0
@@ -110,6 +145,15 @@ def wealth_and_drawdown(net):
 
 
 def holdings_heatmap(targets, names=("yu_multi_factor", "multi_factor_v2", "bofa_style")):
+    """Holdings heatmap.
+    
+    Args:
+        targets: Description of the targets argument.
+        names: Description of the names argument.
+    
+    Returns:
+        None.
+    """
     order = list(reversed(SECTORS))
     fig, axes = plt.subplots(len(names), 1, figsize=(12, 2.35 * len(names) + 0.6), sharex=True)
     cmap = ListedColormap([EMPTY_CELL, BLUE])
@@ -144,6 +188,14 @@ def holdings_heatmap(targets, names=("yu_multi_factor", "multi_factor_v2", "bofa
 
 
 def value_method_picks(rates):
+    """Value method picks.
+    
+    Args:
+        rates: Description of the rates argument.
+    
+    Returns:
+        None.
+    """
     order = rates.sort_values("value").index[::-1]
     labels = [SECTOR_NAMES[t] for t in order]
     y = np.arange(len(order))
@@ -172,6 +224,15 @@ def value_method_picks(rates):
 
 
 def ml_holdout(ic, net):
+    """Ml holdout.
+    
+    Args:
+        ic: Description of the ic argument.
+        net: Description of the net argument.
+    
+    Returns:
+        None.
+    """
     styles = {
         "multi_factor_v2": dict(color=BLUE, lw=2.2),
         "ridge": dict(color=ORANGE, lw=2.0),
@@ -203,6 +264,15 @@ def ml_holdout(ic, net):
 
 
 def attribution_alpha(table, strategies):
+    """Attribution alpha.
+    
+    Args:
+        table: Description of the table argument.
+        strategies: Description of the strategies argument.
+    
+    Returns:
+        None.
+    """
     panels = [
         ("excess_return", "A. FF6 alpha of excess return"),
         ("active_vs_equal_weight", "B. FF6 alpha of return minus equal weight"),

@@ -13,12 +13,22 @@ CUTOFF = pd.Timestamp("2023-06-30")
 
 @pytest.fixture(scope="module")
 def inputs():
+    """Inputs.    
+    Returns:        None.    """
     returns, daily, ratios, risk_free = load_inputs()
     return returns, daily, ratios, risk_free, load_raw_panel()
 
 
 @pytest.fixture(scope="module")
 def scores(inputs):
+    """Scores.
+    
+    Args:
+        inputs: Description of the inputs argument.
+    
+    Returns:
+        None.
+    """
     returns, daily, ratios, _, raw = inputs
     return va.build_scores(returns, daily, ratios, raw)
 
@@ -32,6 +42,8 @@ def scramble_after(table, cutoff):
 
 
 def test_own_history_z_ignores_the_future():
+    """Test own history z ignores the future.    
+    Returns:        None if the assertion passes.    """
     frame = pd.DataFrame(np.random.default_rng(0).normal(size=(40, 3)),
                          index=pd.date_range("2018-01-31", periods=40, freq="ME"))
     base = va.own_history_z(frame)
@@ -41,6 +53,15 @@ def test_own_history_z_ignores_the_future():
 
 
 def test_scores_do_not_use_future_data(inputs, scores):
+    """Test scores do not use future data.
+    
+    Args:
+        inputs: Description of the inputs argument.
+        scores: Description of the scores argument.
+    
+    Returns:
+        None if the assertion passes.
+    """
     returns, daily, ratios, _, raw = inputs
     changed = va.build_scores(
         scramble_after(returns, CUTOFF),
@@ -53,6 +74,15 @@ def test_scores_do_not_use_future_data(inputs, scores):
 
 
 def test_fundamentals_use_prior_month_only(inputs, scores):
+    """Test fundamentals use prior month only.
+    
+    Args:
+        inputs: Description of the inputs argument.
+        scores: Description of the scores argument.
+    
+    Returns:
+        None if the assertion passes.
+    """
     returns, daily, ratios, _, raw = inputs
     bumped = {name: table.copy() for name, table in raw.items()}
     for name in ("earnings_yield", "book_to_market", "dividend_yield", "roe"):
@@ -65,6 +95,14 @@ def test_fundamentals_use_prior_month_only(inputs, scores):
 
 
 def test_revision_breadth_definition(inputs):
+    """Test revision breadth definition.
+    
+    Args:
+        inputs: Description of the inputs argument.
+    
+    Returns:
+        None if the assertion passes.
+    """
     raw = inputs[4]
     up, down = raw["revisions_up"], raw["revisions_down"]
     breadth = va.revision_breadth(raw)
@@ -73,6 +111,15 @@ def test_revision_breadth_definition(inputs):
 
 
 def test_revisions_use_no_later_month(inputs, scores):
+    """Test revisions use no later month.
+    
+    Args:
+        inputs: Description of the inputs argument.
+        scores: Description of the scores argument.
+    
+    Returns:
+        None if the assertion passes.
+    """
     returns, daily, ratios, _, raw = inputs
     bumped = {name: table.copy() for name, table in raw.items()}
     next_month = CUTOFF + pd.offsets.MonthEnd(1)
@@ -82,6 +129,14 @@ def test_revisions_use_no_later_month(inputs, scores):
 
 
 def test_portfolios_hold_three_sectors(scores):
+    """Test portfolios hold three sectors.
+    
+    Args:
+        scores: Description of the scores argument.
+    
+    Returns:
+        None if the assertion passes.
+    """
     targets = va.build_targets(scores)
     for name in va.SCORED:
         weights = targets[name]
@@ -90,6 +145,15 @@ def test_portfolios_hold_three_sectors(scores):
 
 
 def test_new_strategies_share_yus_months(inputs, scores):
+    """Test new strategies share yus months.
+    
+    Args:
+        inputs: Description of the inputs argument.
+        scores: Description of the scores argument.
+    
+    Returns:
+        None if the assertion passes.
+    """
     returns, daily, ratios, _, _ = inputs
     base = yu.build_factor_scores(returns, daily, ratios)
     assert scores["multi_factor_v2"].index.equals(base[yu.MULTI_FACTOR].index)
@@ -97,6 +161,15 @@ def test_new_strategies_share_yus_months(inputs, scores):
 
 
 def test_ml_predictions_ignore_later_returns(inputs, scores):
+    """Test ml predictions ignore later returns.
+    
+    Args:
+        inputs: Description of the inputs argument.
+        scores: Description of the scores argument.
+    
+    Returns:
+        None if the assertion passes.
+    """
     returns = inputs[0]
     features, target = ml_models.build_panel(scores, returns)
     decision = pd.Timestamp("2023-03-31")
@@ -105,6 +178,8 @@ def test_ml_predictions_ignore_later_returns(inputs, scores):
     changed_target[later] = changed_target[later] * -5 + 0.3
 
     def factory():
+        """Factory.        
+        Returns:            None.        """
         return Ridge(alpha=ml_models.RIDGE_ALPHA)
 
     dates = features.index.get_level_values("date")
@@ -116,6 +191,8 @@ def test_ml_predictions_ignore_later_returns(inputs, scores):
 
 
 def test_relative_target_is_next_month():
+    """Test relative target is next month.    
+    Returns:        None if the assertion passes.    """
     dates = pd.date_range("2022-01-31", periods=3, freq="ME")
     returns = pd.DataFrame(0.0, index=dates, columns=SECTORS)
     returns.loc[dates[1], "XLK"] = 0.11
@@ -125,6 +202,8 @@ def test_relative_target_is_next_month():
 
 
 def test_french_factors_are_decimal_month_end():
+    """Test french factors are decimal month end.    
+    Returns:        None if the assertion passes.    """
     factors = attribution.load_french()
     assert set(attribution.FF6 + ["RF"]).issubset(factors.columns)
     assert factors["Mkt-RF"].abs().max() < 0.5

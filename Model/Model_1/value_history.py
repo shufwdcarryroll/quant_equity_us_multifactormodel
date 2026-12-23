@@ -52,6 +52,19 @@ def own_history_z(frame, min_periods=MIN_HISTORY, window=None):
 
 
 def own_history_composite(raw, metrics, index, lag, min_periods, window):
+    """Own history composite.
+    
+    Args:
+        raw: Description of the raw argument.
+        metrics: Description of the metrics argument.
+        index: Description of the index argument.
+        lag: Description of the lag argument.
+        min_periods: Description of the min_periods argument.
+        window: Description of the window argument.
+    
+    Returns:
+        None.
+    """
     parts = [
         sign * own_history_z(raw[name].shift(lag), min_periods, window)
         for name, sign in metrics.items()
@@ -61,11 +74,30 @@ def own_history_composite(raw, metrics, index, lag, min_periods, window):
 
 
 def revision_breadth(raw):
+    """Revision breadth.
+    
+    Args:
+        raw: Description of the raw argument.
+    
+    Returns:
+        None.
+    """
     up, down = raw["revisions_up"], raw["revisions_down"]
     return (up - down) / (up + down)
 
 
 def revision_score(raw, index, window=REVISION_WINDOW, lag=REVISION_LAG):
+    """Revision score.
+    
+    Args:
+        raw: Description of the raw argument.
+        index: Description of the index argument.
+        window: Description of the window argument.
+        lag: Description of the lag argument.
+    
+    Returns:
+        None.
+    """
     smooth = revision_breadth(raw).rolling(window, min_periods=window).mean()
     return yu.zscore(smooth.shift(lag).reindex(index))
 
@@ -81,6 +113,22 @@ def build_scores(
     revision_window=REVISION_WINDOW,
     revision_lag=REVISION_LAG,
 ):
+    """Build scores.
+    
+    Args:
+        returns: Description of the returns argument.
+        daily: Description of the daily argument.
+        ratios: Description of the ratios argument.
+        raw: Description of the raw argument.
+        fundamental_lag: Description of the fundamental_lag argument.
+        min_history: Description of the min_history argument.
+        window: Description of the window argument.
+        revision_window: Description of the revision_window argument.
+        revision_lag: Description of the revision_lag argument.
+    
+    Returns:
+        None.
+    """
     base = yu.build_factor_scores(returns, daily, ratios, fundamental_lag)
     index = returns.index
     new = {
@@ -106,6 +154,16 @@ def build_scores(
 
 
 def build_targets(scores, names=SCORED, top_n=yu.TOP_N):
+    """Build targets.
+    
+    Args:
+        scores: Description of the scores argument.
+        names: Description of the names argument.
+        top_n: Description of the top_n argument.
+    
+    Returns:
+        None.
+    """
     targets = {name: yu.top_n_weights(scores[name], top_n) for name in names}
     index = scores[names[0]].index
     targets[EQUAL_WEIGHT] = pd.DataFrame(1 / len(SECTORS), index=index, columns=SECTORS)
@@ -113,10 +171,31 @@ def build_targets(scores, names=SCORED, top_n=yu.TOP_N):
 
 
 def run(targets, returns, cost_bps=yu.COST_BPS):
+    """Run.
+    
+    Args:
+        targets: Description of the targets argument.
+        returns: Description of the returns argument.
+        cost_bps: Description of the cost_bps argument.
+    
+    Returns:
+        None.
+    """
     return yu.run_strategies(targets, returns, returns[BENCHMARK], cost_bps)
 
 
 def performance_table(net, turnover, targets, risk_free):
+    """Performance table.
+    
+    Args:
+        net: Description of the net argument.
+        turnover: Description of the turnover argument.
+        targets: Description of the targets argument.
+        risk_free: Description of the risk_free argument.
+    
+    Returns:
+        None.
+    """
     rebalances = turnover.iloc[1:]
     rows = []
     for period, dates in yu.study_periods(net.index).items():
@@ -147,6 +226,17 @@ def performance_table(net, turnover, targets, risk_free):
 
 
 def pairwise_tests(net, risk_free, comparisons=COMPARISONS, seed=yu.RANDOM_SEED):
+    """Pairwise tests.
+    
+    Args:
+        net: Description of the net argument.
+        risk_free: Description of the risk_free argument.
+        comparisons: Description of the comparisons argument.
+        seed: Description of the seed argument.
+    
+    Returns:
+        None.
+    """
     rng = np.random.default_rng(seed)
     names = sorted({n for _, a, b in comparisons for n in (a, b)})
     rows = []
@@ -194,6 +284,18 @@ def value_pick_rates(scores):
 
 
 def sensitivity_table(returns, daily, ratios, raw, risk_free):
+    """Sensitivity table.
+    
+    Args:
+        returns: Description of the returns argument.
+        daily: Description of the daily argument.
+        ratios: Description of the ratios argument.
+        raw: Description of the raw argument.
+        risk_free: Description of the risk_free argument.
+    
+    Returns:
+        None.
+    """
     focus = ["value_hist", "quality_hist", "revisions", "multi_factor_v2", "bofa_style"]
     scenarios = [
         ("baseline", {}, {}),

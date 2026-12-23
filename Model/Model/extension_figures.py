@@ -27,12 +27,30 @@ DIVIDER_STYLE = {"color": "#BBBBBB", "linewidth": 0.5}
 
 
 def save_figure(fig, name):
+    """Save figure.
+    
+    Args:
+        fig: Description of the fig argument.
+        name: Description of the name argument.
+    
+    Returns:
+        None.
+    """
     fig.savefig(PLOTS_DIR / f"{name}.pdf")
     fig.savefig(PLOTS_DIR / f"{name}.png", dpi=300)
     plt.close(fig)
 
 
 def add_legend(fig, ax):
+    """Add legend.
+    
+    Args:
+        fig: Description of the fig argument.
+        ax: Description of the ax argument.
+    
+    Returns:
+        None.
+    """
     handles, labels = ax.get_legend_handles_labels()
     fig.legend(
         handles, labels, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 0)
@@ -40,6 +58,18 @@ def add_legend(fig, ax):
 
 
 def draw_periods(ax, table, column, rows, interval=None):
+    """Draw periods.
+    
+    Args:
+        ax: Description of the ax argument.
+        table: Description of the table argument.
+        column: Description of the column argument.
+        rows: Description of the rows argument.
+        interval: Description of the interval argument.
+    
+    Returns:
+        None.
+    """
     for period, (label, color, offset) in PERIOD_STYLES.items():
         values = table[table["period"] == period].reindex(rows)
         values = values.dropna(subset=[column])
@@ -68,6 +98,14 @@ def draw_periods(ax, table, column, rows, interval=None):
 
 
 def plot_performance(performance):
+    """Plot performance.
+    
+    Args:
+        performance: Description of the performance argument.
+    
+    Returns:
+        None.
+    """
     table = performance.set_index("strategy")
     fig, axes = plt.subplots(
         1, 2, figsize=(10, 6), sharey=True, gridspec_kw={"wspace": 0.08}
@@ -87,6 +125,14 @@ def plot_performance(performance):
 
 
 def plot_signal_ic(signal_tests):
+    """Plot signal ic.
+    
+    Args:
+        signal_tests: Description of the signal_tests argument.
+    
+    Returns:
+        None.
+    """
     rank_ic = signal_tests[signal_tests["test"] == "rank_ic"].set_index("signal")
     margin = student_t.ppf(0.5 + CONFIDENCE / 2, rank_ic["months"] - 1)
     rank_ic = rank_ic.assign(
@@ -101,6 +147,14 @@ def plot_signal_ic(signal_tests):
 
 
 def plot_sector_differences(sectors):
+    """Plot sector differences.
+    
+    Args:
+        sectors: Description of the sectors argument.
+    
+    Returns:
+        None.
+    """
     full = sectors[sectors["period"] == "full"].pivot(
         index="sector", columns="strategy", values=["avg_weight", "active_contribution"]
     )
@@ -133,6 +187,14 @@ def plot_sector_differences(sectors):
 
 
 def plot_factor_alpha(attribution):
+    """Plot factor alpha.
+    
+    Args:
+        attribution: Description of the attribution argument.
+    
+    Returns:
+        None.
+    """
     ff6 = attribution[attribution["model"] == "FF6"]
     fig, axes = plt.subplots(
         1, 2, figsize=(10, 6), sharey=True, gridspec_kw={"wspace": 0.08}
@@ -154,6 +216,17 @@ def plot_factor_alpha(attribution):
 
 
 def create_figures(performance, signal_tests, attribution, sectors):
+    """Create figures.
+    
+    Args:
+        performance: Description of the performance argument.
+        signal_tests: Description of the signal_tests argument.
+        attribution: Description of the attribution argument.
+        sectors: Description of the sectors argument.
+    
+    Returns:
+        None.
+    """
     plt.rcParams.update(PLOT_STYLE)
     plot_performance(performance)
     plot_signal_ic(signal_tests)

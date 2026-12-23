@@ -69,6 +69,8 @@ SECTOR_STRATEGIES = ["momentum", "yu_multi_factor", "value", "value_hist"]
 
 
 def build_strategies():
+    """Build strategies.    
+    Returns:        None.    """
     returns, daily, ratios, risk_free = common.load_inputs()
     scores = value_history.build_scores(
         returns, daily, ratios, common.load_raw_panel()
@@ -96,6 +98,16 @@ def build_strategies():
 
 
 def evaluate_strategies(strategies, rebalances, risk_free):
+    """Evaluate strategies.
+    
+    Args:
+        strategies: Description of the strategies argument.
+        rebalances: Description of the rebalances argument.
+        risk_free: Description of the risk_free argument.
+    
+    Returns:
+        None.
+    """
     rng = np.random.default_rng(RANDOM_SEED)
     performance, tests = [], []
     for period, dates in study_periods(strategies.index).items():
@@ -155,6 +167,14 @@ def evaluate_strategies(strategies, rebalances, risk_free):
 
 
 def factor_attribution(strategies):
+    """Factor attribution.
+    
+    Args:
+        strategies: Description of the strategies argument.
+    
+    Returns:
+        None.
+    """
     factors = attribution.load_french()
     periods = study_periods(strategies.index)
     active = strategies[SIGNALS].sub(strategies[EQUAL_WEIGHT], axis=0)
@@ -175,6 +195,17 @@ def factor_attribution(strategies):
 
 
 def fama_macbeth(signals, relative, names, decisions):
+    """Fama macbeth.
+    
+    Args:
+        signals: Description of the signals argument.
+        relative: Description of the relative argument.
+        names: Description of the names argument.
+        decisions: Description of the decisions argument.
+    
+    Returns:
+        None.
+    """
     slopes = []
     for date in decisions:
         design = [np.ones(len(SECTORS)), *[signals[name].loc[date] for name in names]]
@@ -184,6 +215,15 @@ def fama_macbeth(signals, relative, names, decisions):
 
 
 def signal_tests(signals, returns):
+    """Signal tests.
+    
+    Args:
+        signals: Description of the signals argument.
+        returns: Description of the returns argument.
+    
+    Returns:
+        None.
+    """
     ic = ml_models.information_coefficients(signals, returns)
     ic.index = ic.index + pd.offsets.MonthEnd(1)
     relative = ml_models.relative_forward_returns(returns)
@@ -227,12 +267,31 @@ def signal_tests(signals, returns):
 
 
 def signal_correlations(signals):
+    """Signal correlations.
+    
+    Args:
+        signals: Description of the signals argument.
+    
+    Returns:
+        None.
+    """
     panel = pd.concat({name: signals[name].stack() for name in SCORED}, axis=1)
     monthly = panel.groupby(level=0).corr(method="spearman")
     return monthly.groupby(level=1).mean().loc[SCORED, SCORED]
 
 
 def sector_contributions(targets, returns, months, names=SECTOR_STRATEGIES):
+    """Sector contributions.
+    
+    Args:
+        targets: Description of the targets argument.
+        returns: Description of the returns argument.
+        months: Description of the months argument.
+        names: Description of the names argument.
+    
+    Returns:
+        None.
+    """
     periods = study_periods(months)
     periods.update({str(year): months[months.year == year] for year in months.year})
     rows = []

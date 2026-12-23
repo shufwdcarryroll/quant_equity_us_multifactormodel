@@ -50,12 +50,28 @@ ONE_MONTH_BILL_ID = 2000061
 
 
 def read_returns(file_name):
+    """Read returns.
+    
+    Args:
+        file_name: Description of the file_name argument.
+    
+    Returns:
+        None.
+    """
     path = DATA_DIR / "raw" / file_name
     returns = pd.read_csv(path, index_col="date", parse_dates=True)
     return returns[[*SECTORS, BENCHMARK]].sort_index()
 
 
 def load_risk_free(month_ends):
+    """Load risk free.
+    
+    Args:
+        month_ends: Description of the month_ends argument.
+    
+    Returns:
+        None.
+    """
     path = DATA_DIR / "raw" / "treasury_monthly_raw_review.csv"
     treasury = pd.read_csv(path, parse_dates=["mcaldt"])
     bill = treasury[treasury["kytreasnox"] == ONE_MONTH_BILL_ID]
@@ -68,6 +84,8 @@ def load_risk_free(month_ends):
 
 
 def load_inputs():
+    """Load inputs.    
+    Returns:        None.    """
     monthly = read_returns("etf_monthly_returns.csv")
     # drop partial launch month
     monthly.loc[XLC_PARTIAL_MONTH, "XLC"] = np.nan
@@ -84,19 +102,54 @@ def load_inputs():
 
 
 def zscore(frame):
+    """Zscore.
+    
+    Args:
+        frame: Description of the frame argument.
+    
+    Returns:
+        None.
+    """
     return frame.sub(frame.mean(axis=1), axis=0).div(frame.std(axis=1), axis=0)
 
 
 def average_zscores(frames):
+    """Average zscores.
+    
+    Args:
+        frames: Description of the frames argument.
+    
+    Returns:
+        None.
+    """
     return zscore(sum(zscore(frame) for frame in frames) / len(frames))
 
 
 def trend_gap(returns):
+    """Trend gap.
+    
+    Args:
+        returns: Description of the returns argument.
+    
+    Returns:
+        None.
+    """
     index = (1 + returns).cumprod()
     return index / index.rolling(TREND_WINDOW).mean() - 1
 
 
 def build_factor_scores(returns, daily, ratios, lag=FUNDAMENTAL_LAG):
+    """Build factor scores.
+    
+    Args:
+        returns: Description of the returns argument.
+        daily: Description of the daily argument.
+        ratios: Description of the ratios argument.
+        lag: Description of the lag argument.
+    
+    Returns:
+        None.
+    """
     monthly = returns[SECTORS]
     momentum = [
         (1 + monthly).rolling(window).apply(np.prod, raw=True) - 1
@@ -125,6 +178,15 @@ def build_factor_scores(returns, daily, ratios, lag=FUNDAMENTAL_LAG):
 
 
 def raw_ratio_scores(scores, ratios):
+    """Raw ratio scores.
+    
+    Args:
+        scores: Description of the scores argument.
+        ratios: Description of the ratios argument.
+    
+    Returns:
+        None.
+    """
     index = scores[MULTI_FACTOR].index
     lagged = {
         name: table.shift(FUNDAMENTAL_LAG).reindex(index)
@@ -147,17 +209,43 @@ def raw_ratio_scores(scores, ratios):
 
 
 def factor_correlations(scores):
+    """Factor correlations.
+    
+    Args:
+        scores: Description of the scores argument.
+    
+    Returns:
+        None.
+    """
     panel = pd.concat({name: scores[name].stack() for name in FACTORS}, axis=1)
     monthly = panel.groupby(level=0).corr(method="spearman")
     return monthly.groupby(level=1).mean().loc[FACTORS, FACTORS]
 
 
 def top_n_weights(scores, top_n=TOP_N):
+    """Top n weights.
+    
+    Args:
+        scores: Description of the scores argument.
+        top_n: Description of the top_n argument.
+    
+    Returns:
+        None.
+    """
     ranks = scores[SECTORS].rank(axis=1, ascending=False, method="first")
     return ranks.le(top_n).astype(float) / top_n
 
 
 def build_target_weights(scores, top_n=TOP_N):
+    """Build target weights.
+    
+    Args:
+        scores: Description of the scores argument.
+        top_n: Description of the top_n argument.
+    
+    Returns:
+        None.
+    """
     targets = {
         name: top_n_weights(scores[name], top_n)
         for name in [*FACTORS, MULTI_FACTOR]
@@ -168,6 +256,16 @@ def build_target_weights(scores, top_n=TOP_N):
 
 
 def run_backtest(weights, period_returns, cost_bps=COST_BPS):
+    """Run backtest.
+    
+    Args:
+        weights: Description of the weights argument.
+        period_returns: Description of the period_returns argument.
+        cost_bps: Description of the cost_bps argument.
+    
+    Returns:
+        None.
+    """
     dates = weights.index[1:]
     held = weights[SECTORS].iloc[:-1].set_axis(dates)
     asset_returns = period_returns.loc[dates, SECTORS]
@@ -181,6 +279,17 @@ def run_backtest(weights, period_returns, cost_bps=COST_BPS):
 
 
 def run_strategies(targets, period_returns, benchmark, cost_bps=COST_BPS):
+    """Run strategies.
+    
+    Args:
+        targets: Description of the targets argument.
+        period_returns: Description of the period_returns argument.
+        benchmark: Description of the benchmark argument.
+        cost_bps: Description of the cost_bps argument.
+    
+    Returns:
+        None.
+    """
     runs = pd.concat(
         {
             name: run_backtest(weights, period_returns, cost_bps)
@@ -195,6 +304,15 @@ def run_strategies(targets, period_returns, benchmark, cost_bps=COST_BPS):
 
 
 def next_day_returns(daily, month_ends):
+    """Next day returns.
+    
+    Args:
+        daily: Description of the daily argument.
+        month_ends: Description of the month_ends argument.
+    
+    Returns:
+        None.
+    """
     wealth = (1 + daily[SECTORS].fillna(0)).cumprod()
     # enter at next close
     positions = wealth.index.searchsorted(month_ends, side="right")
@@ -203,20 +321,53 @@ def next_day_returns(daily, month_ends):
 
 
 def annual_return(returns):
+    """Annual return.
+    
+    Args:
+        returns: Description of the returns argument.
+    
+    Returns:
+        None.
+    """
     return (1 + returns).prod() ** (12 / len(returns)) - 1
 
 
 def sharpe_ratio(returns, risk_free):
+    """Sharpe ratio.
+    
+    Args:
+        returns: Description of the returns argument.
+        risk_free: Description of the risk_free argument.
+    
+    Returns:
+        None.
+    """
     excess = returns.sub(risk_free.reindex(returns.index), axis=0)
     return excess.mean() / excess.std() * np.sqrt(12)
 
 
 def max_drawdown(returns):
+    """Max drawdown.
+    
+    Args:
+        returns: Description of the returns argument.
+    
+    Returns:
+        None.
+    """
     wealth = np.concatenate([[1.0], (1 + returns).cumprod().to_numpy()])
     return (wealth / np.maximum.accumulate(wealth) - 1).min()
 
 
 def study_periods(index):
+    """Study periods.
+    
+    Args:
+        index: Description of the index argument.
+    
+    Returns:
+        None.
+    """
     return {
         "full": index,
         "development": index[index < HOLDOUT_START],
@@ -225,11 +376,31 @@ def study_periods(index):
 
 
 def held_weights(weights, dates):
+    """Held weights.
+    
+    Args:
+        weights: Description of the weights argument.
+        dates: Description of the dates argument.
+    
+    Returns:
+        None.
+    """
     return weights.shift(1).reindex(dates)[SECTORS]
 
 
 def performance_table(net, turnover, targets, risk_free):
     # exclude initial purchase
+    """Performance table.
+    
+    Args:
+        net: Description of the net argument.
+        turnover: Description of the turnover argument.
+        targets: Description of the targets argument.
+        risk_free: Description of the risk_free argument.
+    
+    Returns:
+        None.
+    """
     rebalances = turnover.iloc[1:]
     rows = []
     for period, dates in study_periods(net.index).items():
@@ -259,6 +430,15 @@ def performance_table(net, turnover, targets, risk_free):
 
 def bootstrap_indices(length, rng):
     # random block restarts
+    """Bootstrap indices.
+    
+    Args:
+        length: Description of the length argument.
+        rng: Description of the rng argument.
+    
+    Returns:
+        None.
+    """
     restart = rng.random((BOOTSTRAP_DRAWS, length)) < 1 / BOOTSTRAP_BLOCK
     starts = rng.integers(0, length, size=(BOOTSTRAP_DRAWS, length))
     indices = np.empty((BOOTSTRAP_DRAWS, length), dtype=int)
@@ -270,6 +450,16 @@ def bootstrap_indices(length, rng):
 
 
 def bootstrap_metrics(returns, risk_free, indices):
+    """Bootstrap metrics.
+    
+    Args:
+        returns: Description of the returns argument.
+        risk_free: Description of the risk_free argument.
+        indices: Description of the indices argument.
+    
+    Returns:
+        None.
+    """
     sample = returns[indices]
     excess = sample - risk_free[indices]
     annual = np.prod(1 + sample, axis=1) ** (12 / sample.shape[1]) - 1
@@ -278,6 +468,15 @@ def bootstrap_metrics(returns, risk_free, indices):
 
 
 def summarize_draws(prefix, draws):
+    """Summarize draws.
+    
+    Args:
+        prefix: Description of the prefix argument.
+        draws: Description of the draws argument.
+    
+    Returns:
+        None.
+    """
     tail = min((draws <= 0).mean(), (draws >= 0).mean())
     return {
         f"{prefix}_ci_low": np.quantile(draws, 0.025),
@@ -287,10 +486,27 @@ def summarize_draws(prefix, draws):
 
 
 def holm_adjust(p_values):
+    """Holm adjust.
+    
+    Args:
+        p_values: Description of the p_values argument.
+    
+    Returns:
+        None.
+    """
     return multipletests(p_values, method="holm")[1]
 
 
 def pairwise_tests(net, risk_free):
+    """Pairwise tests.
+    
+    Args:
+        net: Description of the net argument.
+        risk_free: Description of the risk_free argument.
+    
+    Returns:
+        None.
+    """
     rng = np.random.default_rng(RANDOM_SEED)
     rows = []
     for period, dates in study_periods(net.index).items():
@@ -324,6 +540,18 @@ def pairwise_tests(net, risk_free):
 
 
 def sensitivity_table(returns, daily, ratios, scores, risk_free):
+    """Sensitivity table.
+    
+    Args:
+        returns: Description of the returns argument.
+        daily: Description of the daily argument.
+        ratios: Description of the ratios argument.
+        scores: Description of the scores argument.
+        risk_free: Description of the risk_free argument.
+    
+    Returns:
+        None.
+    """
     price_signal = average_zscores([scores["momentum"], scores["trend"]])
     merged = {
         **scores,
@@ -372,6 +600,15 @@ def sensitivity_table(returns, daily, ratios, scores, risk_free):
 
 
 def sector_holdings(targets, dates):
+    """Sector holdings.
+    
+    Args:
+        targets: Description of the targets argument.
+        dates: Description of the dates argument.
+    
+    Returns:
+        None.
+    """
     held = {
         name: held_weights(weights, dates).mean()
         for name, weights in targets.items()
@@ -380,6 +617,14 @@ def sector_holdings(targets, dates):
 
 
 def classify_regimes(benchmark):
+    """Classify regimes.
+    
+    Args:
+        benchmark: Description of the benchmark argument.
+    
+    Returns:
+        None.
+    """
     wealth = (1 + benchmark).cumprod()
     # use prior month data
     long_return = wealth.pct_change(12, fill_method=None).shift(1)
@@ -396,6 +641,16 @@ def classify_regimes(benchmark):
 
 
 def regime_tables(net, targets, regimes):
+    """Regime tables.
+    
+    Args:
+        net: Description of the net argument.
+        targets: Description of the targets argument.
+        regimes: Description of the regimes argument.
+    
+    Returns:
+        None.
+    """
     regimes = regimes.reindex(net.index)
     excess = net[[*FACTORS, MULTI_FACTOR]].sub(net[EQUAL_WEIGHT], axis=0)
     performance = excess.groupby(regimes).mean().reindex(REGIMES).T

@@ -95,6 +95,8 @@ ORDER BY date, gsector
 
 
 def main():
+    """Main.    
+    Returns:        None.    """
     print("Connecting to WRDS...")
     db = wrds.Connection()
     try:

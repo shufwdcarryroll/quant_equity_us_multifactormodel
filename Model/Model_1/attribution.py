@@ -38,6 +38,8 @@ def parse_monthly(text):
 
 
 def download_french():
+    """Download french.    
+    Returns:        None.    """
     frames = []
     for archive, member in FRENCH_FILES.items():
         request = urllib.request.Request(
@@ -54,12 +56,30 @@ def download_french():
 
 
 def load_french(refresh=False):
+    """Load french.
+    
+    Args:
+        refresh: Description of the refresh argument.
+    
+    Returns:
+        None.
+    """
     if refresh or not CACHE_FILE.exists():
         return download_french()
     return pd.read_csv(CACHE_FILE, index_col="date", parse_dates=True)
 
 
 def regress(returns, factors, columns):
+    """Regress.
+    
+    Args:
+        returns: Description of the returns argument.
+        factors: Description of the factors argument.
+        columns: Description of the columns argument.
+    
+    Returns:
+        None.
+    """
     data = pd.concat([returns.rename("y"), factors[columns]], axis=1, join="inner").dropna()
     model = OLS(data["y"], add_constant(data[columns])).fit(
         cov_type="HAC", cov_kwds={"maxlags": HAC_LAGS}
@@ -79,6 +99,16 @@ def regress(returns, factors, columns):
 
 
 def attribution_table(net, factors, strategies):
+    """Attribution table.
+    
+    Args:
+        net: Description of the net argument.
+        factors: Description of the factors argument.
+        strategies: Description of the strategies argument.
+    
+    Returns:
+        None.
+    """
     rows = []
     for strategy in strategies:
         series = net[strategy].dropna()

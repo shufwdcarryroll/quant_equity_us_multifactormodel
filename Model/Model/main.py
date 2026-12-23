@@ -21,6 +21,15 @@ from model import (
 
 
 def long_table(tables, value_name):
+    """Long table.
+    
+    Args:
+        tables: Description of the tables argument.
+        value_name: Description of the value_name argument.
+    
+    Returns:
+        None.
+    """
     frames = [
         table.stack()
         .rename(value_name)
@@ -33,6 +42,8 @@ def long_table(tables, value_name):
 
 
 def main():
+    """Main.    
+    Returns:        None.    """
     RESULTS_DIR.mkdir(exist_ok=True)
     PLOTS_DIR.mkdir(exist_ok=True)
 

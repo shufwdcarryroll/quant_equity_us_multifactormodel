@@ -12,6 +12,8 @@ RIDGE_ALPHA = 10.0
 
 
 def make_models():
+    """Make models.    
+    Returns:        None.    """
     return {
         "ridge": lambda: Ridge(alpha=RIDGE_ALPHA),
         "random_forest": lambda: RandomForestRegressor(
@@ -32,6 +34,15 @@ def relative_forward_returns(returns):
 
 
 def build_panel(scores, returns):
+    """Build panel.
+    
+    Args:
+        scores: Description of the scores argument.
+        returns: Description of the returns argument.
+    
+    Returns:
+        None.
+    """
     features = pd.concat(
         {name: scores[name].stack() for name in ML_FEATURES}, axis=1
     ).rename_axis(["date", "ticker"])
@@ -82,6 +93,14 @@ def information_coefficients(signals, returns):
 
 
 def ic_summary(ic):
+    """Ic summary.
+    
+    Args:
+        ic: Description of the ic argument.
+    
+    Returns:
+        None.
+    """
     n = ic.notna().sum()
     mean = ic.mean()
     return pd.DataFrame(
@@ -96,6 +115,15 @@ def ic_summary(ic):
 
 
 def run_ml(scores, returns):
+    """Run ml.
+    
+    Args:
+        scores: Description of the scores argument.
+        returns: Description of the returns argument.
+    
+    Returns:
+        None.
+    """
     features, target = build_panel(scores, returns)
     predictions, details = {}, {}
     for name, factory in make_models().items():

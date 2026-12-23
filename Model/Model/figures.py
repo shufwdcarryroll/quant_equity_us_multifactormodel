@@ -79,6 +79,18 @@ PLOT_STYLE = {
 
 
 def new_figure(size, widths, heights, wspace, hspace=None):
+    """New figure.
+    
+    Args:
+        size: Description of the size argument.
+        widths: Description of the widths argument.
+        heights: Description of the heights argument.
+        wspace: Description of the wspace argument.
+        hspace: Description of the hspace argument.
+    
+    Returns:
+        None.
+    """
     fig = plt.figure(figsize=size)
     grid = GridSpec(
         len(heights),
@@ -93,17 +105,43 @@ def new_figure(size, widths, heights, wspace, hspace=None):
 
 
 def save_figure(fig, name):
+    """Save figure.
+    
+    Args:
+        fig: Description of the fig argument.
+        name: Description of the name argument.
+    
+    Returns:
+        None.
+    """
     fig.savefig(PLOTS_DIR / f"{name}.pdf")
     plt.close(fig)
 
 
 def value_of_100(returns):
+    """Value of 100.
+    
+    Args:
+        returns: Description of the returns argument.
+    
+    Returns:
+        None.
+    """
     growth = 100 * (1 + returns).cumprod()
     growth.loc[returns.index[0] - pd.offsets.MonthEnd(1)] = 100.0
     return growth.sort_index()
 
 
 def spread_labels(values, gap):
+    """Spread labels.
+    
+    Args:
+        values: Description of the values argument.
+        gap: Description of the gap argument.
+    
+    Returns:
+        None.
+    """
     order = np.argsort(values)
     placed = values[order].copy()
     for _ in range(200):
@@ -118,10 +156,30 @@ def spread_labels(values, gap):
 
 
 def leader_line(color, shrink):
+    """Leader line.
+    
+    Args:
+        color: Description of the color argument.
+        shrink: Description of the shrink argument.
+    
+    Returns:
+        None.
+    """
     return dict(arrowstyle="-", linewidth=0.35, color=color, shrinkA=0, shrinkB=shrink)
 
 
 def draw_table(ax, headers, rows, widths):
+    """Draw table.
+    
+    Args:
+        ax: Description of the ax argument.
+        headers: Description of the headers argument.
+        rows: Description of the rows argument.
+        widths: Description of the widths argument.
+    
+    Returns:
+        None.
+    """
     ax.axis("off")
     table = ax.table(
         cellText=rows,
@@ -147,6 +205,20 @@ def draw_table(ax, headers, rows, widths):
 
 
 def draw_heatmap(ax, values, x_labels, y_labels, number_format, floor, bold_last=False):
+    """Draw heatmap.
+    
+    Args:
+        ax: Description of the ax argument.
+        values: Description of the values argument.
+        x_labels: Description of the x_labels argument.
+        y_labels: Description of the y_labels argument.
+        number_format: Description of the number_format argument.
+        floor: Description of the floor argument.
+        bold_last: Description of the bold_last argument.
+    
+    Returns:
+        None.
+    """
     limit = max(floor, np.ceil(values.abs().to_numpy().max() * 2) / 2)
     image = ax.imshow(values, cmap="RdBu", vmin=-limit, vmax=limit, aspect="auto")
     ax.set_xticks(range(len(x_labels)), x_labels)
@@ -171,6 +243,16 @@ def draw_heatmap(ax, values, x_labels, y_labels, number_format, floor, bold_last
 
 
 def draw_score_quadrants(ax, level, change):
+    """Draw score quadrants.
+    
+    Args:
+        ax: Description of the ax argument.
+        level: Description of the level argument.
+        change: Description of the change argument.
+    
+    Returns:
+        None.
+    """
     x_max = np.ceil(level.abs().max() * 4 + 0.5) / 4
     y_max = np.ceil(change.abs().max() * 4 + 0.5) / 4
     quadrants = [
@@ -215,6 +297,14 @@ def draw_score_quadrants(ax, level, change):
 
 
 def plot_sector_scores(scores):
+    """Plot sector scores.
+    
+    Args:
+        scores: Description of the scores argument.
+    
+    Returns:
+        None.
+    """
     composite = scores[MULTI_FACTOR]
     latest = pd.DataFrame(
         {name: scores[name].iloc[-1] for name in [*FACTORS, MULTI_FACTOR]}
@@ -240,6 +330,15 @@ def plot_sector_scores(scores):
 
 
 def draw_growth(ax, net):
+    """Draw growth.
+    
+    Args:
+        ax: Description of the ax argument.
+        net: Description of the net argument.
+    
+    Returns:
+        None.
+    """
     growth = value_of_100(net[STRATEGIES])
     for strategy in STRATEGIES:
         is_main = strategy == MULTI_FACTOR
@@ -284,6 +383,15 @@ def draw_growth(ax, net):
 
 
 def draw_relative_return(ax, net):
+    """Draw relative return.
+    
+    Args:
+        ax: Description of the ax argument.
+        net: Description of the net argument.
+    
+    Returns:
+        None.
+    """
     wealth = (1 + net).cumprod()
     versus_equal = wealth[MULTI_FACTOR] / wealth[EQUAL_WEIGHT] - 1
     versus_spy = wealth[MULTI_FACTOR] / wealth[BENCHMARK] - 1
@@ -315,6 +423,15 @@ def draw_relative_return(ax, net):
 
 
 def plot_strategy_performance(net, full):
+    """Plot strategy performance.
+    
+    Args:
+        net: Description of the net argument.
+        full: Description of the full argument.
+    
+    Returns:
+        None.
+    """
     fig, grid = new_figure((11, 6), [1.25, 1], [1.08, 1], 0.24, 0.38)
     draw_growth(fig.add_subplot(grid[:, 0]), net)
 
@@ -338,6 +455,15 @@ def plot_strategy_performance(net, full):
 
 
 def draw_return_histogram(ax, net):
+    """Draw return histogram.
+    
+    Args:
+        ax: Description of the ax argument.
+        net: Description of the net argument.
+    
+    Returns:
+        None.
+    """
     shown = [BENCHMARK, EQUAL_WEIGHT, MULTI_FACTOR]
     low = np.floor(net[shown].min().min() * 50) / 50
     high = np.ceil(net[shown].max().max() * 50) / 50
@@ -377,6 +503,15 @@ def draw_return_histogram(ax, net):
 
 
 def draw_risk_return(ax, full):
+    """Draw risk return.
+    
+    Args:
+        ax: Description of the ax argument.
+        full: Description of the full argument.
+    
+    Returns:
+        None.
+    """
     label_y = spread_labels(full["annual_return"].to_numpy(), 0.0072)
     label_x = full["volatility"].max() + 0.004
     for (name, row), text_y in zip(full.iterrows(), label_y):
@@ -403,6 +538,15 @@ def draw_risk_return(ax, full):
 
 
 def plot_downside_risk(net, full):
+    """Plot downside risk.
+    
+    Args:
+        net: Description of the net argument.
+        full: Description of the full argument.
+    
+    Returns:
+        None.
+    """
     fig, grid = new_figure((11, 5.6), [1.2, 1], [1.05, 1], 0.24, 0.42)
     draw_return_histogram(fig.add_subplot(grid[:, 0]), net)
     draw_risk_return(fig.add_subplot(grid[0, 1]), full)
@@ -424,6 +568,16 @@ def plot_downside_risk(net, full):
 
 
 def draw_regime_timeline(ax, net, regimes):
+    """Draw regime timeline.
+    
+    Args:
+        ax: Description of the ax argument.
+        net: Description of the net argument.
+        regimes: Description of the regimes argument.
+    
+    Returns:
+        None.
+    """
     labels = regimes.reindex(net.index).dropna()
     for _, block in labels.groupby((labels != labels.shift()).cumsum()):
         start = block.index[0] - pd.offsets.MonthEnd(1)
@@ -453,6 +607,15 @@ def draw_regime_timeline(ax, net, regimes):
 
 
 def draw_regime_heatmap(ax, regime_performance):
+    """Draw regime heatmap.
+    
+    Args:
+        ax: Description of the ax argument.
+        regime_performance: Description of the regime_performance argument.
+    
+    Returns:
+        None.
+    """
     rows = [*FACTORS, MULTI_FACTOR]
     values = regime_performance.loc[rows, REGIMES].astype(float) * 100
     months = regime_performance.loc["months", REGIMES].astype(int)
@@ -470,6 +633,15 @@ def draw_regime_heatmap(ax, regime_performance):
 
 
 def draw_regime_weights(ax, regime_weights):
+    """Draw regime weights.
+    
+    Args:
+        ax: Description of the ax argument.
+        regime_weights: Description of the regime_weights argument.
+    
+    Returns:
+        None.
+    """
     bottom = np.zeros(len(REGIMES))
     for ticker, (name, color) in SECTOR_STYLES.items():
         share = regime_weights[ticker].to_numpy()
@@ -513,6 +685,17 @@ def draw_regime_weights(ax, regime_weights):
 
 
 def plot_market_regimes(net, regimes, regime_performance, regime_weights):
+    """Plot market regimes.
+    
+    Args:
+        net: Description of the net argument.
+        regimes: Description of the regimes argument.
+        regime_performance: Description of the regime_performance argument.
+        regime_weights: Description of the regime_weights argument.
+    
+    Returns:
+        None.
+    """
     fig, grid = new_figure((11, 6.4), [1.2, 1], [1, 1.05], 0.22, 0.58)
     draw_regime_timeline(fig.add_subplot(grid[0, 0]), net, regimes)
     draw_regime_heatmap(fig.add_subplot(grid[1, 0]), regime_performance)
@@ -523,6 +706,19 @@ def plot_market_regimes(net, regimes, regime_performance, regime_weights):
 def create_figures(
     scores, net, performance, regimes, regime_performance, regime_weights
 ):
+    """Create figures.
+    
+    Args:
+        scores: Description of the scores argument.
+        net: Description of the net argument.
+        performance: Description of the performance argument.
+        regimes: Description of the regimes argument.
+        regime_performance: Description of the regime_performance argument.
+        regime_weights: Description of the regime_weights argument.
+    
+    Returns:
+        None.
+    """
     plt.rcParams.update(PLOT_STYLE)
     full = performance.query("period == 'full'").set_index("strategy").loc[STRATEGIES]
     plot_sector_scores(scores)

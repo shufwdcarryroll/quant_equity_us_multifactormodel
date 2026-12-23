@@ -12,6 +12,8 @@ from model import PLOTS_DIR, RESULTS_DIR
 
 
 def main():
+    """Main.    
+    Returns:        None.    """
     RESULTS_DIR.mkdir(exist_ok=True)
     PLOTS_DIR.mkdir(exist_ok=True)
 
